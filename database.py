@@ -384,14 +384,41 @@ def get_db_bytes() -> bytes:
 
 
 def restore_db_from_bytes(data: bytes) -> bool:
-    """アップロードされたバイナリデータでデータベースファイルを復元・置換します。"""
+    """アップロードされたバイナリデータを一時検証したうえで安全にデータベースファイルを復元・置換します。"""
+    if not data or not data.startswith(b"SQLite format 3\x00"):
+        return False
+
+    tmp_path = f"{DB_PATH}.restore_tmp"
+    required_tables = {"players", "seats", "scores", "app_settings"}
     try:
-        with open(DB_PATH, "wb") as f:
+        with open(tmp_path, "wb") as f:
             f.write(data)
+
+        conn = sqlite3.connect(tmp_path)
+        try:
+            integrity = conn.execute("PRAGMA integrity_check").fetchone()
+            if not integrity or integrity[0] != "ok":
+                return False
+
+            rows = conn.execute("SELECT name FROM sqlite_master WHERE type='table'").fetchall()
+            existing_tables = {r[0] for r in rows}
+            if not required_tables.issubset(existing_tables):
+                return False
+        finally:
+            conn.close()
+
+        os.replace(tmp_path, DB_PATH)
         # 接続確認と初期化チェック
         init_db()
         return True
     except Exception as e:
         print(f"Restore DB error: {e}")
         return False
+    finally:
+        if os.path.exists(tmp_path):
+            try:
+                os.remove(tmp_path)
+            except OSError:
+                pass
+
 

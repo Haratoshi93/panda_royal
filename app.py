@@ -64,6 +64,18 @@ def check_admin_password(input_pw: str) -> bool:
     return input_pw.strip() == configured
 
 
+def esc(val: object) -> str:
+    """HTML表示用に特殊文字（&, <, >, ", '）を安全な文字参照に変換します。"""
+    return (
+        str(val)
+        .replace("&", "&amp;")
+        .replace("<", "&lt;")
+        .replace(">", "&gt;")
+        .replace('"', "&quot;")
+        .replace("'", "&#x27;")
+    )
+
+
 # ==============================================================================
 # ネットワーク & QRコード ユーティリティ
 # ==============================================================================
@@ -142,7 +154,7 @@ TABLE_THEMES = {
 def get_table_theme(table_name: str) -> dict:
     return TABLE_THEMES.get(
         table_name,
-        {"bg": "#EFF6FF", "border": "#93C5FD", "accent": "#4F46E5", "badge": f"🎲 {table_name}"},
+        {"bg": "#EFF6FF", "border": "#93C5FD", "accent": "#4F46E5", "badge": f"🎲 {esc(table_name)}"},
     )
 
 
@@ -681,7 +693,7 @@ def render_header_and_nav():
         f'</div>'
         f'<div class="hero-sub">DICE GAME TOURNAMENT MANAGER</div>'
         f'<div class="phase-pill {pill_class}">'
-        f'<span>{phase_icon}</span><span>{current_phase}</span>'
+        f'<span>{phase_icon}</span><span>{esc(current_phase)}</span>'
         f'</div>'
         f'<div class="stepper-row">{steps_html}</div>'
         f'</div>',
@@ -750,7 +762,7 @@ def render_table_seats_cards(seats: list, highlight_player_id: int = -1):
                 f'<div style="background:{row_bg}; border:{row_border}; border-radius:10px; padding:0.55rem 0.85rem; margin-bottom:0.35rem; display:flex; justify-content:space-between; align-items:center;">'
                 f'<div style="display:flex; align-items:center; gap:10px;">'
                 f'<span style="background:{theme["bg"]}; color:{theme["accent"]}; border:1px solid {theme["border"]}; font-weight:900; font-size:0.85rem; width:2rem; height:2rem; border-radius:8px; display:inline-flex; align-items:center; justify-content:center;">{p["seat_number"]}</span>'
-                f'<span style="font-size:0.96rem; font-weight:700; color:#0F172A;">{p["player_name"]}</span>'
+                f'<span style="font-size:0.96rem; font-weight:700; color:#0F172A;">{esc(p["player_name"])}</span>'
                 f'{me_badge}'
                 f'</div>'
                 f'<div>{role_badge}</div>'
@@ -884,7 +896,7 @@ def render_phase_entry():
                 f'<div style="background:#F8FAFC; border:1px solid #E2E8F0; border-radius:10px; padding:0.5rem 0.65rem; display:flex; align-items:center; justify-content:space-between;">'
                 f'<div style="min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">'
                 f'<span style="font-size:0.75rem; font-weight:800; color:#64748B; margin-right:3px;">{idx}.</span>'
-                f'<span style="font-size:0.88rem; font-weight:700; color:#0F172A;">{p["name"]}</span>'
+                f'<span style="font-size:0.88rem; font-weight:700; color:#0F172A;">{esc(p["name"])}</span>'
                 f'</div>'
                 f'{role_label}'
                 f'</div>'
@@ -941,9 +953,9 @@ def render_phase_seating(round_name: str, phase_title: str):
 
             st.markdown(
                 f'<div class="seat-ticket" style="background:{theme["bg"]}; border:2.5px solid {theme["accent"]};">'
-                f'<div class="seat-ticket-label" style="color:{theme["accent"]};">📍 {selected_name} さんの {round_name} 座席チケット</div>'
+                f'<div class="seat-ticket-label" style="color:{theme["accent"]};">📍 {esc(selected_name)} さんの {round_name} 座席チケット</div>'
                 f'<div class="seat-ticket-main" style="color:#0F172A;">{theme["badge"]} &nbsp; <span style="color:{theme["accent"]};">{seat_number}番席</span></div>'
-                f'<div class="seat-ticket-sub" style="color:{theme["accent"]}; border:1px solid {theme["border"]};">👉 {table_name} の {seat_number}番席 へご着席ください</div>'
+                f'<div class="seat-ticket-sub" style="color:{theme["accent"]}; border:1px solid {theme["border"]};">👉 {esc(table_name)} の {seat_number}番席 へご着席ください</div>'
                 f'</div>',
                 unsafe_allow_html=True,
             )
@@ -960,7 +972,7 @@ def render_phase_seating(round_name: str, phase_title: str):
             for p in rankings:
                 st.markdown(
                     f'<div style="display:flex; justify-content:space-between; padding:0.45rem 0.2rem; border-bottom:1px solid #F1F5F9; font-size:0.9rem;">'
-                    f'<div><strong>{p["overall_rank"]}位</strong> &nbsp; {p["player_name"]}</div>'
+                    f'<div><strong>{p["overall_rank"]}位</strong> &nbsp; {esc(p["player_name"])}</div>'
                     f'<div><strong style="color:#4F46E5;">{p["total_rank_points"]} pt</strong> <span style="color:#64748B;font-size:0.8rem;">(計{p["total_score"]}点)</span></div>'
                     f'</div>',
                     unsafe_allow_html=True,
@@ -1072,7 +1084,7 @@ def render_phase_score_input(round_name: str, phase_title: str):
     st.markdown(
         f'<div class="surface-card" style="margin-top:0.9rem;">'
         f'<div class="section-header">'
-        f'<div class="section-title" style="font-size:0.98rem;">👥 {table_name} のスコア入力状況</div>'
+        f'<div class="section-title" style="font-size:0.98rem;">👥 {esc(table_name)} のスコア入力状況</div>'
         f'<span style="font-size:0.88rem; font-weight:800; color:{theme["accent"]};">{done_cnt} / {total_cnt} 名完了</span>'
         f'</div>'
         f'<div class="custom-progress-bg"><div class="custom-progress-fill" style="width:{pct}%;"></div></div>'
@@ -1098,7 +1110,7 @@ def render_phase_score_input(round_name: str, phase_title: str):
             f'<div style="padding:0.6rem 0.85rem; border-radius:10px; border:{border_style}; background:{bg_style}; margin-bottom:0.38rem; display:flex; justify-content:space-between; align-items:center;">'
             f'<div>'
             f'<span style="font-size:0.8rem; font-weight:800; color:#64748B; margin-right:6px;">{s_info["seat_number"]}番</span>'
-            f'<span style="font-weight:700; color:#0F172A;">{s_info["player_name"]}</span>'
+            f'<span style="font-weight:700; color:#0F172A;">{esc(s_info["player_name"])}</span>'
             f'{role_tag}'
             f'{me_tag}'
             f'</div>'
@@ -1138,7 +1150,7 @@ def render_phase_result():
             st.markdown(
                 f'<div style="background: linear-gradient(135deg, #FEF08A 0%, #FDE047 100%); border-radius: 18px; padding: 1.3rem; text-align: center; margin-bottom: 0.75rem; box-shadow: 0 8px 16px -3px rgba(234, 179, 8, 0.25); border: 2px solid #EAB308;">'
                 f'<div style="font-size: 0.9rem; font-weight: 900; color: #854D0E; letter-spacing: 1px;">👑 CHAMPION 総合優勝 👑</div>'
-                f'<div style="font-size: 1.85rem; font-weight: 900; color: #713F12; margin: 0.25rem 0;">{p1["player_name"]} 選手</div>'
+                f'<div style="font-size: 1.85rem; font-weight: 900; color: #713F12; margin: 0.25rem 0;">{esc(p1["player_name"])} 選手</div>'
                 f'<div style="display:inline-block; background:#FFFFFF; color:#854D0E; padding:3px 14px; border-radius:99px; font-size:0.95rem; font-weight:800;">決勝スコア: {p1["score"]} 点</div>'
                 f'</div>',
                 unsafe_allow_html=True,
@@ -1152,7 +1164,7 @@ def render_phase_result():
                     p3_html = (
                         f'<div style="background:#FFF7ED; border-radius:14px; padding:0.85rem; text-align:center; border:1.5px solid #FDBA74;">'
                         f'<div style="font-size:0.8rem; font-weight:800; color:#9A3412;">🥉 第3位</div>'
-                        f'<div style="font-size:1.1rem; font-weight:900; color:#0F172A; margin:2px 0;">{p3["player_name"]}</div>'
+                        f'<div style="font-size:1.1rem; font-weight:900; color:#0F172A; margin:2px 0;">{esc(p3["player_name"])}</div>'
                         f'<div style="font-size:0.82rem; font-weight:700; color:#64748B;">{p3["score"]} 点</div>'
                         f'</div>'
                     )
@@ -1160,7 +1172,7 @@ def render_phase_result():
                     f'<div style="display:grid; grid-template-columns: repeat(2, 1fr); gap:8px; margin-bottom:1rem;">'
                     f'<div style="background:#F8FAFC; border-radius:14px; padding:0.85rem; text-align:center; border:1.5px solid #CBD5E1;">'
                     f'<div style="font-size:0.8rem; font-weight:800; color:#475569;">🥈 準優勝</div>'
-                    f'<div style="font-size:1.1rem; font-weight:900; color:#0F172A; margin:2px 0;">{p2["player_name"]}</div>'
+                    f'<div style="font-size:1.1rem; font-weight:900; color:#0F172A; margin:2px 0;">{esc(p2["player_name"])}</div>'
                     f'<div style="font-size:0.82rem; font-weight:700; color:#64748B;">{p2["score"]} 点</div>'
                     f'</div>'
                     f'{p3_html}'
@@ -1215,7 +1227,7 @@ def render_ranking_cards_list(rankings: list, target_rounds: list, show_cutoff: 
             f'<div class="{card_class}">'
             f'<div class="rank-badge">{badge_icon}</div>'
             f'<div class="rank-name-box">'
-            f'<div class="rank-name">{p["player_name"]} {role_tag}</div>'
+            f'<div class="rank-name">{esc(p["player_name"])} {role_tag}</div>'
             f'<div class="rank-meta">{detail_str}</div>'
             f'</div>'
             f'<div class="rank-score-box">'
@@ -1274,7 +1286,7 @@ def render_final_table_results(final_scores: list):
                 f'<div style="background:{row_bg}; border:1px solid {border_color}; border-radius:10px; padding:0.55rem 0.85rem; margin-bottom:0.35rem; display:flex; justify-content:space-between; align-items:center;">'
                 f'<div style="display:flex; align-items:center; gap:10px;">'
                 f'<span style="font-weight:900; font-size:1.05rem; min-width:2.2rem; text-align:center;">{rank_badge}</span>'
-                f'<span style="font-size:0.96rem; font-weight:700; color:#0F172A;">{s["player_name"]} {role_tag}</span>'
+                f'<span style="font-size:0.96rem; font-weight:700; color:#0F172A;">{esc(s["player_name"])} {role_tag}</span>'
                 f'</div>'
                 f'<div style="text-align:right;">'
                 f'<div style="font-size:1.05rem; font-weight:800; color:{theme["accent"]};">{s["score"]} 点</div>'
@@ -1382,7 +1394,7 @@ def render_seats_page():
         f'<span style="font-size:0.75rem; background:#EEF2FF; color:#4F46E5; font-weight:800; padding:2px 8px; border-radius:99px; border:1px solid #C7D2FE;">進行中: {active_round}</span>'
         f'</div>'
         f'<div class="section-desc" style="margin-bottom:0.4rem;">'
-        f'現在の大会進行（{current_phase}）に応じた座席を自動表示しています。'
+        f'現在の大会進行（{esc(current_phase)}）に応じた座席を自動表示しています。'
         f'</div>'
         f'</div>',
         unsafe_allow_html=True,
@@ -1420,7 +1432,7 @@ def render_admin_qr_section():
         f'<div style="display: flex; justify-content: center; margin: 0.4rem 0 0.8rem 0;">'
         f'<img src="data:image/png;base64,{qr_b64}" style="width: 200px; height: 200px; border-radius: 14px; border: 2px solid #E2E8F0; padding: 6px; background: #FFFFFF;" />'
         f'</div>'
-        f'<div style="background-color: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 8px; padding: 0.45rem; font-family: monospace; font-size: 0.85rem; font-weight: 700; color: #2563EB; word-break: break-all;">{current_url}</div>'
+        f'<div style="background-color: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 8px; padding: 0.45rem; font-family: monospace; font-size: 0.85rem; font-weight: 700; color: #2563EB; word-break: break-all;">{esc(current_url)}</div>'
         f'</div>',
         unsafe_allow_html=True,
     )
@@ -1532,7 +1544,7 @@ def render_admin_page():
     st.markdown(
         f'<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.6rem;">'
         f'<span style="font-weight:800; font-size:0.95rem; color:#0F172A;">🚩 大会フェーズ進行</span>'
-        f'<span style="font-size:0.8rem; background:#EEF2FF; color:#4F46E5; font-weight:800; padding:3px 10px; border-radius:99px; border:1px solid #C7D2FE;">現在: {current_phase}</span>'
+        f'<span style="font-size:0.8rem; background:#EEF2FF; color:#4F46E5; font-weight:800; padding:3px 10px; border-radius:99px; border:1px solid #C7D2FE;">現在: {esc(current_phase)}</span>'
         f'</div>',
         unsafe_allow_html=True,
     )
@@ -1598,7 +1610,7 @@ def render_admin_page():
                 with col_p_info:
                     tag_html = '<span class="role-badge-admin">運営</span>' if is_admin else '<span class="role-badge-gen">一般</span>'
                     st.markdown(
-                        f"**{p['name']}** {tag_html}<div style='font-size:0.75rem;color:#64748B;'>ID: {p['tsunagate_id']}</div>",
+                        f"<span style='font-weight:800;color:#0F172A;'>{esc(p['name'])}</span> {tag_html}<div style='font-size:0.75rem;color:#64748B;'>ID: {esc(p['tsunagate_id'])}</div>",
                         unsafe_allow_html=True,
                     )
                 with col_p_btn:
@@ -1752,6 +1764,15 @@ def render_admin_page():
                         st.warning("⚠️ 【セーフティ制御】予選のスコア結果がまだ入力されていません。予選の対戦・スコア入力を終えてから決勝抽選を行ってください。")
                         st.button("🚫 予選スコア入力完了後に解放されます", disabled=True, use_container_width=True, key="adm_final_disabled_scores")
                     else:
+                        p1_seat_cnt = len(p1_seats)
+                        p2_seat_cnt = len(p2_seats)
+                        if p1_sc_cnt < p1_seat_cnt or p2_sc_cnt < p2_seat_cnt:
+                            st.warning(
+                                f"⚠️ 注意: 予選の未入力スコアが残っています"
+                                f"（予選1: {p1_sc_cnt}/{p1_seat_cnt}名、予選2: {p2_sc_cnt}/{p2_seat_cnt}名完了）。\n\n"
+                                "途中棄権などの事情がない場合は、全員のスコア入力が完了してから決勝抽選を行ってください。"
+                            )
+
                         curr_limit = int(db.get_setting("admin_limit_champion", "3"))
                         admin_limit = st.slider(
                             "👑 チャンピオン卓の運営上限人数",
@@ -1900,6 +1921,10 @@ def render_admin_page():
 
     # タブ5: バックアップ/初期化
     with admin_tabs[4]:
+        db_admin_msg = st.session_state.pop("db_admin_action_msg", None)
+        if db_admin_msg:
+            st.success(db_admin_msg)
+
         st.markdown("##### 💾 データベースのバックアップ & 復元")
         col_b1, col_b2 = st.columns(2)
         with col_b1:
@@ -1916,31 +1941,44 @@ def render_admin_page():
             if uploaded_db is not None:
                 if st.button("🔄 このバックアップで復元", type="primary", use_container_width=True):
                     if db.restore_db_from_bytes(uploaded_db.read()):
-                        st.success("✅ データベースを復元しました！")
+                        st.session_state["db_admin_action_msg"] = "✅ バックアップからデータベースを正常に復元しました！"
                         st.rerun()
+                    else:
+                        st.error("❌ 復元に失敗しました。有効なパンダロイヤルのバックアップファイル（.db）ではありません。現在のデータは安全に保護されています。")
 
         st.markdown("---")
         st.markdown("##### 🧪 リハーサル用ダミーデータ")
-        if st.button("👥 30名のダミープレイヤーを一括作成", use_container_width=True):
-            for i, name in enumerate(["運営A", "運営B", "運営C", "運営D", "運営E"], 1):
-                db.add_player(f"admin_{i:02d}", name, "admin")
-            for i in range(1, 26):
-                db.add_player(f"user_{i:02d}", f"一般{i:02d}", "general")
-            st.success("ダミー30名を登録しました！")
-            st.rerun()
+        if len(players) > 0:
+            st.button(
+                "🚫 30名のダミープレイヤーを一括作成（参加者0名のときのみ利用可能）",
+                disabled=True,
+                use_container_width=True,
+                key="btn_dummy_players_disabled",
+            )
+            st.caption("💡 本番データへの混入や定員超過を防ぐため、参加者が登録されている状態ではダミー作成をロックしています（リハーサルを行う場合は先に下の「全データ削除」を実行してください）。")
+        else:
+            if st.button("👥 30名のダミープレイヤーを一括作成", use_container_width=True):
+                for i, name in enumerate(["運営A", "運営B", "運営C", "運営D", "運営E"], 1):
+                    db.add_player(f"admin_{i:02d}", name, "admin")
+                for i in range(1, 26):
+                    db.add_player(f"user_{i:02d}", f"一般{i:02d}", "general")
+                st.session_state["db_admin_action_msg"] = "🧪 リハーサル用のダミープレイヤー30名を一括登録しました！"
+                st.rerun()
 
-        if st.button("🎲 予選1・2・決勝のスコアを一括生成", use_container_width=True):
-            for r_name in ["予選1", "予選2", "決勝"]:
-                seats = db.get_seats_by_round(r_name)
-                if not seats:
-                    continue
-                for s in seats:
-                    db.save_score(r_name, s["player_id"], random.randint(30, 120), s["table_name"])
-                scs = db.get_scores_by_round(r_name)
-                calc = logic.calculate_table_ranks_and_points(scs)
-                db.update_rank_points_in_db(r_name, calc)
-            st.success("スコアを自動生成しました！")
-            st.rerun()
+        with st.expander("🎲 リハーサル用スコア一括生成（テスト専用）", expanded=False):
+            st.caption("⚠️ 抽選済みのラウンドに対してランダムなテスト用スコアを上書き生成します。本番中は使用しないでください。")
+            if st.button("🎲 予選1・2・決勝のスコアを一括生成", use_container_width=True):
+                for r_name in ["予選1", "予選2", "決勝"]:
+                    seats = db.get_seats_by_round(r_name)
+                    if not seats:
+                        continue
+                    for s in seats:
+                        db.save_score(r_name, s["player_id"], random.randint(30, 120), s["table_name"])
+                    scs = db.get_scores_by_round(r_name)
+                    calc = logic.calculate_table_ranks_and_points(scs)
+                    db.update_rank_points_in_db(r_name, calc)
+                st.session_state["db_admin_action_msg"] = "🎲 テスト用のスコアを一括生成しました！"
+                st.rerun()
 
         st.markdown("---")
         with st.expander("🚨 全データ削除（初期化）"):
