@@ -25,14 +25,14 @@ if "%ADMIN_PW%"=="" (
 )
 
 set "TMP_ENV=%TEMP%\panda_cloud_run_env.yaml"
-py -c "import os, pathlib; p = pathlib.Path(os.environ['TMP_ENV']); pw = os.environ['ADMIN_PW'].strip(); p.write_text(f'ADMIN_PASSWORD: \"{pw}\"\nPANDA_GCS_BUCKET: \"haraibe-apps-data-885552808197\"\nPANDA_GCS_OBJECT: \"panda_royal/panda_royal.db\"\n', encoding='utf-8')"
+py -c "import os, pathlib; p = pathlib.Path(os.environ['TMP_ENV']); pw = os.environ['ADMIN_PW'].strip(); p.write_text(f'ADMIN_PASSWORD: \"{pw}\"\nPANDA_DB_BACKEND: \"firestore\"\nPANDA_FIRESTORE_PROJECT: \"gen-lang-client-0353962024\"\nPANDA_FIRESTORE_DATABASE: \"(default)\"\nPANDA_FIRESTORE_ROOT: \"prod\"\nPANDA_PUBLIC_URL: \"https://panda-royal-885552808197.asia-northeast1.run.app\"\n', encoding='utf-8')"
 if errorlevel 1 (
   echo [ERROR] Failed to prepare environment file.
   pause
   exit /b 1
 )
 
-echo Deploying panda-royal to Google Cloud Run...
+echo Deploying panda-royal to Google Cloud Run (Firestore backend)...
 call "%GCLOUD_CMD%" run deploy panda-royal ^
   --source . ^
   --project gen-lang-client-0353962024 ^
@@ -40,7 +40,7 @@ call "%GCLOUD_CMD%" run deploy panda-royal ^
   --platform managed ^
   --allow-unauthenticated ^
   --min-instances 0 ^
-  --max-instances 1 ^
+  --max-instances 3 ^
   --memory 512Mi ^
   --cpu 1 ^
   --cpu-throttling ^
