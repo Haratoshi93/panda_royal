@@ -1449,7 +1449,11 @@ def render_admin_qr_section():
     st.markdown("---")
     st.markdown("##### 🌐 公開アクセスURLの変更")
     with st.form("custom_url_form"):
-        input_custom_url = st.text_input("公開URL", value=custom_saved_url, placeholder="https://panda-royal.streamlit.app/")
+        input_custom_url = st.text_input(
+            "公開URL",
+            value=custom_saved_url,
+            placeholder=os.getenv("PANDA_PUBLIC_URL", "").strip() or "https://panda-royal.streamlit.app/",
+        )
         if st.form_submit_button("💾 URLを保存する", use_container_width=True):
             db.set_setting("custom_access_url", input_custom_url.strip())
             st.success("アクセスURLを更新しました！QRコードも自動更新されます。")
@@ -1519,7 +1523,7 @@ def render_admin_page():
         st.warning("⚠️ 管理者パスワードが設定されていません。")
         st.info(
             "安全のため、管理者パスワードが設定されるまで管理画面はロックされています。\n\n"
-            "Streamlit Cloud の管理画面（Settings ➔ Secrets）にて、以下のようにパスワードを設定してください。\n\n"
+            "Cloud Run の環境変数（ADMIN_PASSWORD）またはローカルの .env ファイルに以下のように設定してください。\n\n"
             "ADMIN_PASSWORD = \"お好きなパスワード\""
         )
         return

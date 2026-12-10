@@ -1,0 +1,11 @@
+.venv/
+venv/
+__pycache__/
+.git/
+.github/
+.env*
+*.db*
+*.bat
+test_*.py
+wakeup.py
+tunnel_launcher.py

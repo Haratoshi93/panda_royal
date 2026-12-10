@@ -3,12 +3,8 @@ name: Keep Streamlit Awake
 # Streamlit Community Cloud puts apps to sleep after ~12 hours without visitors.
 # This workflow visits the app periodically using Playwright and clicks the wake-up button if shown.
 
+# Disabled scheduled keep-awake after migrating to Google Cloud Run.
 on:
-  schedule:
-    # Every 1 hour (UTC). Keeps the app awake and ready for the tournament.
-    - cron: '0 * * * *'
-    # Once a month at 19:00 UTC (04:00 JST): small commit so GitHub does not disable this schedule after 60 days of no activity.
-    - cron: '0 19 1 * *'
   workflow_dispatch:
 
 jobs:

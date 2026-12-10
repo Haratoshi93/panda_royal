@@ -63,9 +63,10 @@
 
 ## 🚀 起動方法と運用環境
 
-### 本番環境（Streamlit Community Cloud）
-- Webブラウザやスマホから直接アクセスして運用できます。
-- スリープ防止のため、GitHub Actions（`.github/workflows/keep_awake.yml`）による定期アクセスが設定されています。
+### 本番環境（Google Cloud Run ＋ Cloud Storage）
+- Google Cloud Run（`asia-northeast1` 東京リージョン）上で稼働し、使われていない時は自動で休止・アクセス時に自動起動します。
+- 大会データ（SQLite DB）は更新のたびに Cloud Storage バケットへ自動バックアップされ、再起動時も自動復元されます。
+- 旧環境（Streamlit Community Cloud）の定期起床ワークフロー（`.github/workflows/keep_awake.yml`）は自動スケジュールを停止しています。
 
 ### ローカル環境（Windows）
 フォルダ内のバッチファイルをダブルクリックして起動できます。
